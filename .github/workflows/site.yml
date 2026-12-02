@@ -40,15 +40,9 @@ jobs:
             git commit -m 'Update PHP dates'
             git push
           fi
-      - id: pages
-        uses: actions/configure-pages@v6.0.0
+      - uses: actions/configure-pages@v6.0.0
       - name: Build
-        env:
-          BASE: ${{ steps.pages.outputs.base_url }}
-        run: |
-          mkdir _site
-          cp index.html game.js data.js share.png _site/
-          sed -i "s|__BASE__|${BASE%/}|g" _site/index.html
+        run: node build.mjs _site
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: _site

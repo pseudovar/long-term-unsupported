@@ -172,7 +172,7 @@ function tick(dt){T+=dt;watch(dt);eggTick(dt);plus=Math.max(0,plus-dt);sure=Math
  if(mode==='play'){acc+=dt*(lapse>0?7:1);while(acc>=STEP){sim.step(STEP);acc-=STEP}sim.events.forEach(handle);sim.events=[];if(!held&&sim.done())setMode('real',true)}
  if(held){const w=held.w;w.vx=(held.x-w.x)*16;w.vy=(held.y-w.y)*16;w.x+=w.vx*dt;w.y+=w.vy*dt}
  for(const p of parts){p.l-=dt;if(p.fly){const k=1-Math.max(0,p.l)/1.1;p.x=p.x0+(12-p.x0)*k*k;p.y=p.y0+(36-p.y0)*k*k-Math.sin(k*3.14)*26;continue}p.vy+=190*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.l>0);for(const n of notes){n.l-=dt;n.y-=11*dt}notes=notes.filter(n=>n.l>0)}
-function frame(ms){const dt=Math.min(.05,(ms-last)/1000||0);last=ms;tick(dt*PACE);draw();requestAnimationFrame(frame)}
+let paused=false,raf=0;function frame(ms){if(paused)return;const dt=Math.min(.05,(ms-last)/1000||0);last=ms;tick(dt*PACE);draw();raf=requestAnimationFrame(frame)}
 const at=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H}};
 let slop=0;
 const find=p=>mode==='play'?[...sim.walkers].reverse().find(w=>w.st!=='sink'&&w.st!=='away'&&w.st!=='enter'&&Math.abs(w.x-p.x)<11+slop&&p.y<w.y+4+slop&&p.y>w.y-24-slop):null;
@@ -184,10 +184,10 @@ function setMode(m,arrived){sayUntil=0;cheer=0;held=null;lapse=0;notes=[];parts=
 const turnMoon=()=>setMode({endless:'history',history:'real',real:'endless'}[which()]);
 const toggleReal=()=>setMode(mode==='real'?'endless':'real');
 cv.addEventListener('touchstart',e=>{if(held)e.preventDefault()},{passive:false});
-cv.addEventListener('pointerdown',e=>{if(held||!e.isPrimary)return;slop=e.pointerType==='touch'?6:0;if(!slop)cv.focus({preventScroll:true});const p=at(e);if(wipe>0)return;if(mode==='shed'){e.preventDefault();shedDown(p);return}if(atShed(p)){enterShed();return}const w=find(p),gh=mode==='play'&&sim.ghosts.find(g=>Math.abs(p.x-g.x)<14&&Math.abs(p.y-(g.y-9))<15);if(gh&&!w){gone404(gh);return}if(!w&&(mode==='real'||lapse>0)&&p.x<26&&p.y>12&&p.y<31){days();return}if(!w&&mode==='play'){const q=TODO;if(p.x>q.x-3&&p.x<q.x+q.s.length*4+3&&p.y>q.y-3&&p.y<q.y+9){say('TODO: found it. Still to do.');found('todo');return}}if(w){held={w,x:p.x,y:p.y+9,p0:p,t:T,was:w.st};w.hop=0;w.run=false;cv.setPointerCapture(e.pointerId);e.preventDefault();return}
+cv.addEventListener('pointerdown',e=>{if(held||!e.isPrimary)return;cv.classList.add('mouse');chosen=null;if(paused){halted();return}slop=e.pointerType==='touch'?6:0;if(!slop)cv.focus({preventScroll:true});const p=at(e);if(wipe>0)return;if(mode==='shed'){e.preventDefault();shedDown(p);return}if(atShed(p)){enterShed();return}const w=find(p),gh=mode==='play'&&sim.ghosts.find(g=>Math.abs(p.x-g.x)<14&&Math.abs(p.y-(g.y-9))<15);if(gh&&!w){gone404(gh);return}if(!w&&(mode==='real'||lapse>0)&&p.x<26&&p.y>12&&p.y<31){days();return}if(!w&&mode==='play'){const q=TODO;if(p.x>q.x-3&&p.x<q.x+q.s.length*4+3&&p.y>q.y-3&&p.y<q.y+9){say('TODO: found it. Still to do.');found('todo');return}}if(w){held={w,x:p.x,y:p.y+9,p0:p,t:T,was:w.st};w.hop=0;w.run=false;cv.setPointerCapture(e.pointerId);e.preventDefault();return}
  if(p.x>328-slop&&p.y<13)startLapse();else if(Math.hypot(p.x-352,p.y-24)<16+slop)turnMoon()});
 cv.addEventListener('mousedown',e=>{if(mode==='shed')e.preventDefault()});
-cv.addEventListener('pointermove',e=>{const p=at(e);if(mode==='shed'){const i=shedHit(p);cv.style.cursor=i>=0||(p.x>330&&(p.y<22||p.y>210))?'pointer':'default';if(i>=0&&i!==sel){sel=i;describe()}return}cv.style.cursor=(p.x>328&&p.y<13)||Math.hypot(p.x-352,p.y-24)<16||atShed(p)?'pointer':held?'grabbing':find(p)?'grab':'default';if(held){held.x=p.x;held.y=p.y+9;if(Math.hypot(p.x-held.p0.x,p.y-held.p0.y)>4)held.w.st='held'}});
+cv.addEventListener('pointermove',e=>{if(held&&held.key)return;const p=at(e);if(mode==='shed'){const i=shedHit(p);cv.style.cursor=i>=0||(p.x>330&&(p.y<22||p.y>210))?'pointer':'default';if(i>=0&&i!==sel){sel=i;describe()}return}cv.style.cursor=(p.x>328&&p.y<13)||Math.hypot(p.x-352,p.y-24)<16||atShed(p)?'pointer':held?'grabbing':find(p)?'grab':'default';if(held){held.x=p.x;held.y=p.y+9;if(Math.hypot(p.x-held.p0.x,p.y-held.p0.y)>4)held.w.st='held'}});
 const drop=()=>{if(!held)return;const w=held.w;w.look=0;if(w.st==='held'){w.st='fall';w.thrown=1;w.chute=0;w.vx=Math.max(-260,Math.min(260,w.vx));w.vy=Math.max(-300,Math.min(300,w.vy))}else patch(w);held=null};
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 // ---------- hidden things, and the collection that remembers them ----------
@@ -288,10 +288,10 @@ const GUID='PHPE9568F36-D428-11D2-A769-00AA001ACF42';
 function command(s){const k=s.toLowerCase().replace(/[;\s]/g,'').replace(/\(\)$/,'');if(k==='::')stare();else if(k==='die'||k==='exit')die(k);else if(k==='ob_start')ob();else if(k==='phpinfo'){info();say('X-Powered-By: '+VERS.length+' elephants, '+(VERS.length-alive())+' deceased',4)}else if(s.toUpperCase().replace(/^[?=]+/,'')===GUID)logo();else return false;return true}
 // typed words work anywhere on the page; single-letter shortcuts wait to see whether a word is coming
 let typed='',lastKey=0,short=0;
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.target===cv&&mode==='shed'&&shedKey(e.key)){e.preventDefault();return}if(e.key.length>1||mode==='shed'||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.target===cv){cv.classList.remove('mouse');if(steer(e.key)){e.preventDefault();return}}if(e.target===cv&&!paused&&mode==='shed'&&shedKey(e.key)){e.preventDefault();return}if(e.key.length>1||paused&&e.key.toLowerCase()!=='s'||mode==='shed'&&e.key.toLowerCase()!=='s'||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
  const now=performance.now(),k=e.key.toLowerCase(),word=now-lastKey<600;lastKey=now;clearTimeout(short);typed=(word?typed:'').concat(k).slice(-10);
  for(const c of ['::','die','exit','ob_start'])if(typed.endsWith(c)){typed='';command(c);return}
- if(!word&&e.target===cv)short=setTimeout(()=>{if(k==='t')startLapse();if(k==='c')enterShed();if(k==='r')toggleReal();if(k==='m')turnMoon();if(k==='p'){const w=sim.walkers.find(w=>w.st==='walk');if(w)patch(w)}},600)});
+ if(!word&&e.target===cv)short=setTimeout(()=>{if(k==='s')setPaused(!paused);if(paused||mode==='shed')return;if(k==='t')startLapse();if(k==='c')enterShed();if(k==='r')toggleReal();if(k==='m')turnMoon();if(k==='p')fix()},600)});
 const title=document.title;let away=0,late=false;
 function timeout(on){document.title=on?'Maximum execution time of 30 seconds exceeded':title}
 document.addEventListener('visibilitychange',()=>{clearTimeout(away);if(document.hidden)away=setTimeout(()=>{late=true;timeout(true)},30000);else{timeout(false);if(late)found('tab');late=false}});
@@ -310,7 +310,7 @@ function back(){const t=T;
  if(mode==='real'||lapse>0){R('#7d593a',5,27,1,14);R('#7d593a',20,27,1,14);R('#15172f',2,12,22,17);R('#f8f0d0',3,13,20,15);text('DAYS',6,15,'#15172f');text(fx.sign>0?1:0,11,22,fx.sign>0?'#2b8a3e':'#c92a2a')}
  const s=sim.walkers.find(w=>w.st==='enter');if(s&&mode==='play')for(let i=0;i<3;i++){R('#34384e',48+i*8,190,7,4);R('#9197b5',48+i*8,190,7,1)}
  if(fx.door>0)R('#2a1f16',21,169,5,16)}
-function front(){if(mode!=='play')return;for(const w of sim.walkers){
+function front(){if(mode!=='play')return;if(pickable(chosen)){const x=Math.round(chosen.x),y=Math.round(chosen.y-(chosen.hop||0))-35+Math.round(Math.sin(T*6));R('#15172f',x-5,y-1,11,3);R('#ffd43b',x-4,y,9,1);R('#15172f',x-3,y+2,7,2);R('#ffd43b',x-2,y+1,5,1);R('#ffd43b',x-1,y+2,3,1);R('#ffd43b',x,y+3,1,1)}for(const w of sim.walkers){
   if(w.look&&w.st==='stand'){const x=Math.round(w.x+w.d*5),y=Math.round(w.y);R(w.o.c,x-3,y-11,6,5);R('#fff',x-3,y-11,3,3);R('#fff',x+1,y-11,3,3);R('#15172f',x-2,y-10,1,2);R('#15172f',x+2,y-10,1,2)}
   if(w.open&&w.st==='fall'){const x=Math.round(w.x),y=Math.round(w.y-37),K='#15172f';R(K,x-12,y,25,9);R('#fff3bf',x-11,y+1,23,7);R(K,x-8,y-2,17,2);R('#fff3bf',x-7,y-1,15,2);mid('?->',x+1,y+2,K);R('#cfd3ff',x-11,y+9,1,8);R('#cfd3ff',x+11,y+9,1,8)}}}
 function eggTick(dt){if(mode==='play')for(const w of sim.walkers)if(w.elvis&&w.x>60)found('elvis',w);
@@ -324,5 +324,28 @@ for(let i=0;i<60*64;i++)sim.step(STEP);sim.events=[];sim.dead=0;say('Deprecated:
 const graves=document.getElementById('graves');if(graves){const link=(t,u,d)=>{const a=document.createElement('a');a.textContent=t;a.href=u;if(d)a.title=d;graves.append(a,' ')};
  const bury=()=>{graves.textContent='Here lie ';for(const o of VERS)if(o.eol<=Date.now()){const bare=o.v==='4.0'||o.v==='5.0';link(o.v,'https://www.php.net/releases/'+(bare?'#'+o.v+'.0':o.v.replace('.','_')+'_0.php'),o.a+' to '+o.b)}};
  bury();let n=alive();setInterval(()=>{if(alive()!==n){n=alive();bury()}},1000)}
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw();const b=document.createElement('button');b.textContent='Start the parade';b.onclick=()=>{b.remove();requestAnimationFrame(frame)};log.after(b)}else requestAnimationFrame(frame);
+// playing without a pointer: choose, patch, carry and throw
+let chosen=null;const said=document.getElementById('said'),tell=s=>{if(said)said.textContent=s};
+const pickable=w=>!!w&&sim.walkers.includes(w)&&!['sink','away','enter','gone'].includes(w.st);
+function choose(d){if(mode==='shed'){sel=(sel+d+cells())%cells();describe();return}
+ const L=mode==='real'?spots(Date.now()):sim.walkers.filter(pickable);if(!L.length){tell('Nobody here.');return}
+ let i=L.findIndex(w=>mode==='real'?chosen&&w.o===chosen.o:w===chosen);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;chosen=L[i];
+ const o=chosen.o;if(mode==='real')say('PHP '+o.v+' is alive until '+o.b+'.',2);tell('PHP '+o.v+', end of life '+o.b)}
+function target(){if(mode!=='play')return null;if(!pickable(chosen))chosen=sim.walkers.find(w=>w.st==='walk')||null;return chosen}
+function fix(){const w=held?null:target();if(w){patch(w);tell(log.textContent)}}
+function lift(){if(held){const v=held.w.o.v;drop();tell('PHP '+v+' dropped');return}const w=target();if(!w)return;w.hop=0;w.run=false;w.st='held';held={w,x:w.x,y:w.y-14,key:1};tell('Holding PHP '+w.o.v)}
+function hurl(){const w=held?null:target();if(!w)return;w.st='fall';w.hop=0;w.run=false;w.look=0;w.thrown=1;w.chute=0;w.vx=w.d*170;w.vy=-150;tell('PHP '+w.o.v+' thrown')}
+const halted=()=>{log.textContent='Warning: pause(): Unable to prevent the inevitable';tell(log.textContent)};
+// true when the key was used here
+function steer(k){if(paused)return k==='Enter'||k===' '?(halted(),true):false;if(mode==='shed'||wipe>0)return false;
+ const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];
+ if(held&&held.key){if(m){held.x=Math.max(8,Math.min(W-8,held.x+m[0]*12));held.y=Math.max(20,Math.min(LAVA,held.y+m[1]*12));return true}if(k==='Escape'){lift();return true}}
+ if(m&&m[0]&&!held){choose(m[0]);return true}if((k==='Enter'||k===' ')&&mode==='play'){lift();return true}return false}
+cv.addEventListener('blur',()=>{if(held&&held.key)drop()});
+const pb=document.getElementById('pause');
+function setPaused(on,quiet){if(on===paused)return;if(on&&held)drop();paused=on;if(pb)pb.textContent=on?'Resume':'Pause';if(on){cancelAnimationFrame(raf);if(!quiet)halted();return}
+ seen=Date.now();last=performance.now();sayUntil=0;say('Notice: resumed. Nothing was extended.',2);tell('Resumed');raf=requestAnimationFrame(frame)}
+if(pb)pb.onclick=()=>setPaused(!paused);
+const keys=document.getElementById('keys');if(keys)for(const[t,f]of[['Next',()=>choose(1)],['Patch',()=>mode==='shed'?press():fix()],['Throw',hurl],['Moon',()=>{if(mode!=='shed'){turnMoon();tell('Moon: '+which())}}],['Timelapse',()=>{if(mode!=='shed')startLapse()}],['Collection',()=>mode==='shed'?leaveShed():enterShed()]]){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(paused)halted();else if(!(wipe>0))f()};keys.append(b)}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw();setPaused(true,true);if(pb)pb.textContent='Start the parade'}else raf=requestAnimationFrame(frame);
 })(this);

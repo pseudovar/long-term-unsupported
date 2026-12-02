@@ -2,13 +2,30 @@
 <!-- Warning: Cannot modify header information - headers already sent by (output started at index.html:1) -->
 <!-- The traditional workaround is to type ob_start() at the page and hope. -->
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Long Term Unsupported</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='%23b197fc' d='M2 5h8v6H2zM9 3h5v6H9zM13 8h2v5h-2zM3 11h2v3H3zM7 11h2v3H7z'/><path fill='%238a70d6' d='M8 4h3v4H8z'/><path fill='%2315172f' d='M12 5h1v1h-1z'/></svg>">
-<meta name="description" content="Every PHP version, walking to its end of life on schedule.">
-<meta property="og:title" content="Long Term Unsupported"><meta property="og:type" content="website">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Long Term Unsupported: a PHP end-of-life game</title>
+<meta name="description" content="A small game where every PHP version walks to its end of life on schedule. Real dates from php.net. LTS not included.">
+<link rel="canonical" href="__BASE__/"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="color-scheme" content="dark">
+<meta property="og:title" content="Long Term Unsupported"><meta property="og:type" content="website"><meta property="og:site_name" content="Long Term Unsupported">
 <meta property="og:description" content="Every PHP version, walking to its end of life on schedule.">
 <meta property="og:url" content="__BASE__/"><meta property="og:image" content="__BASE__/share.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Pixel elephants labelled with PHP versions walk along ledges above lava.">
 <meta name="twitter:card" content="summary_large_image">
-<style>body{margin:0;background:#10122a;color:#e6e8fa;font:15px ui-monospace,Menlo,monospace}main{max-width:1200px;margin:auto;padding:12px}canvas{display:block;width:100%;image-rendering:pixelated;touch-action:pan-y}#log{padding:12px 4px;min-height:3em}canvas:focus:not(:focus-visible){outline:none}#graves{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:0 4px;color:#a9afd6}#graves a{color:inherit;padding:12px 8px}#graves a:hover,#graves a:focus-visible{color:#ffd43b}</style></head>
-<body><main><canvas id="game" width="1200" height="720" tabindex="0" aria-label="PHP versions walk along ledges and fall into lava. Keys: P patches a walker, T runs a timelapse, M changes the moon between endless, history and real time, C opens the collection."></canvas><div id="log"></div><footer id="graves"></footer></main><script src="data.js"></script><script src="game.js"></script></body></html>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Long Term Unsupported","url":"__BASE__/"}</script>
+<style>body{margin:0;background:#10122a;color:#e6e8fa;font:15px/1.5 ui-monospace,Menlo,monospace}main{max-width:1200px;margin:auto;padding:12px}canvas{display:block;width:100%;image-rendering:pixelated;touch-action:pan-y}#log{padding:12px 4px;min-height:3em}
+:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}canvas:focus:not(:focus-visible),canvas.mouse:focus{outline:none}
+button,summary{font:inherit;color:#e6e8fa;background:#1b1e4b;border:2px solid #6c74c4;padding:8px 14px;min-height:44px;box-sizing:border-box;cursor:pointer}#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:start;padding:0 4px 12px}details[open]{flex:1 1 100%}summary{width:max-content}#keys{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}#help{max-width:70ch}
+#graves{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:0 4px;color:#a9afd6}a{color:inherit}#graves a{padding:12px 8px}a:hover,a:focus-visible{color:#ffd43b}
+#about{padding:32px 4px;max-width:70ch}h1{font-size:1.4em;margin:0}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}caption{text-align:left;padding:12px 0;color:#a9afd6}th,td{text-align:left;font-weight:400;padding:8px 16px 8px 0;white-space:nowrap;border-bottom:1px solid #2c3168}td:last-child,th:last-child{text-align:right;padding-right:0}thead{color:#a9afd6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:480px){th,td{padding-right:8px;font-size:13px}}</style>
+<script src="data.js" defer></script><script src="game.js" defer></script></head>
+<body><main><canvas id="game" width="1200" height="720" tabindex="0" role="application" aria-label="Game: PHP versions walk along ledges and fall into lava" aria-describedby="help"></canvas>
+<div id="log"></div><div id="said" class="sr" role="status"></div>
+<div id="bar"><button id="pause" type="button">Pause</button><details><summary>Controls</summary><div id="keys"></div>
+<p id="help">Drag an elephant to throw it, or click to patch it. With the game focused: left and right choose an elephant, Enter picks it up, arrows carry it, Enter drops it. P patches, T runs a timelapse, M changes the moon, C opens the collection, S pauses.</p></details></div>
+<nav id="graves" aria-label="Dead versions"></nav>
+<section id="about"><h1>Long Term Unsupported</h1>
+<p>PHP has no long-term support release. Every version gets a few years on the ledges, then the lava. The dates come from <a href="https://www.php.net/releases/branches.php">php.net</a> and are checked every week, in case somebody gets a reprieve.</p>
+<!-- facts -->
+<div class="scroll"><table><caption>Every PHP version since 4.0, and when it reaches end of life</caption><thead><tr><th scope="col">Version</th><th scope="col">Released</th><th scope="col">End of life</th><th scope="col">Lifespan</th></tr></thead><tbody>
+<!-- rows -->
+</tbody></table></div><p>Not affiliated with the PHP project. <a href="https://github.com/pseudovar/long-term-unsupported">Source</a>, with headers already sent.</p></section></main></body></html>
