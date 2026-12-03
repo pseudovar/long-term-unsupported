@@ -241,7 +241,7 @@ let kept=true;
 let home='play',sel=0,wipe=0,wipeTo=null,sure=0,plus=0;
 const CX=i=>14+(i%5)*76,CY=i=>26+(i/5|0)*44;
 function count(){const L=list();return[L.filter(e=>got[e[0]]).length,L.length]}
-function found(id,at){if(got[id])return;got[id]=Date.now();kept=store();plus=2.5;if(at&&mode==='play')parts.push({x:at.x,y:at.y-10,l:1.1,c:'#ffd43b',fly:1,x0:at.x,y0:at.y-10})}
+function found(id,at){if(got[id])return;got[id]=Date.now();kept=store();plus=2.5;share();if(at&&mode==='play')parts.push({x:at.x,y:at.y-10,l:1.1,c:'#ffd43b',fly:1,x0:at.x,y0:at.y-10})}
 const cells=()=>list().length+1; // the last cell is the terminal
 const describe=()=>{const e=list()[sel];say(!e?'Terminal: press it to type something':got[e[0]]?e[1]+'. '+e[2]+' Press to see it again.':'NULL. Not found yet.',.1)};
 const swap=to=>{if(wipe>0)return;wipe=.5;wipeTo=to};
@@ -295,6 +295,9 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
 const title=document.title;let away=0,late=false;
 function timeout(on){document.title=on?'Maximum execution time of 30 seconds exceeded':title}
 document.addEventListener('visibilitychange',()=>{clearTimeout(away);if(document.hidden)away=setTimeout(()=>{late=true;timeout(true)},30000);else{timeout(false);if(late)found('tab');late=false}});
+// the page around the game shows which secrets are found, and can open the collection
+function share(){if(root.LTS)document.dispatchEvent(new CustomEvent('lts:secrets',{detail:root.LTS.secrets()}))}
+root.LTS={secrets:()=>EGGS.map(e=>({id:e[0],name:e[1],found:!!got[e[0]]})),collection(){if(paused)setPaused(false);if(mode!=='shed')enterShed();cv.focus({preventScroll:true})}};share();
 root.phpinfo=info;console.log('%cX-Powered-By: '+VERS.length+' elephants, '+(VERS.length-alive())+' deceased','font:14px monospace');console.log('phpinfo() is still available. Type it here.');
 // things drawn for the jokes
 const TODO={x:112,y:150,s:'// TODO: REMOVE BEFORE LAUNCH (2009)',c:'#b58d63',l:2};

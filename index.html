@@ -3,7 +3,7 @@
 <!-- The traditional workaround is to type ob_start() at the page and hope. -->
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Long Term Unsupported: a PHP end-of-life game</title>
-<meta name="description" content="A small game where every PHP version walks to its end of life on schedule. Real dates from php.net. LTS not included.">
+<meta name="description" content="Which PHP versions are still supported, when each one reaches end of life, and a small game where they walk there on schedule. Dates from php.net, checked weekly.">
 <link rel="canonical" href="__BASE__/"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="color-scheme" content="dark">
 <meta property="og:title" content="Long Term Unsupported"><meta property="og:type" content="website"><meta property="og:site_name" content="Long Term Unsupported">
 <meta property="og:description" content="Every PHP version, walking to its end of life on schedule.">
@@ -11,21 +11,249 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Pixel elephants labelled with PHP versions walk along ledges above lava.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Long Term Unsupported","url":"__BASE__/"}</script>
-<style>body{margin:0;background:#10122a;color:#e6e8fa;font:15px/1.5 ui-monospace,Menlo,monospace}main{max-width:1200px;margin:auto;padding:12px}canvas{display:block;width:100%;image-rendering:pixelated;touch-action:pan-y}#log{padding:12px 4px;min-height:3em}
-:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}canvas:focus:not(:focus-visible),canvas.mouse:focus{outline:none}
-button,summary{font:inherit;color:#e6e8fa;background:#1b1e4b;border:2px solid #6c74c4;padding:8px 14px;min-height:44px;box-sizing:border-box;cursor:pointer}#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:start;padding:0 4px 12px}details[open]{flex:1 1 100%}summary{width:max-content}#keys{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}#help{max-width:70ch}
-#graves{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:0 4px;color:#a9afd6}a{color:inherit}#graves a{padding:12px 8px}a:hover,a:focus-visible{color:#ffd43b}
-#about{padding:32px 4px;max-width:70ch}h1{font-size:1.4em;margin:0}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}caption{text-align:left;padding:12px 0;color:#a9afd6}th,td{text-align:left;font-weight:400;padding:8px 16px 8px 0;white-space:nowrap;border-bottom:1px solid #2c3168}td:last-child,th:last-child{text-align:right;padding-right:0}thead{color:#a9afd6}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:480px){th,td{padding-right:8px;font-size:13px}}</style>
+<style>
+:root{--bg:#10122a;--panel:#171a3d;--panel2:#1b1e4b;--fg:#e6e8fa;--dim:#a9afd6;--line:#2c3168;--edge:#6c74c4;--gold:#ffd43b;--code:#c3c8f5;--lava:#ff7a45;--dead:#c92a2a;--ease:cubic-bezier(.2,.7,.2,1)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 ui-monospace,Menlo,Consolas,monospace}
+main{max-width:1200px;margin:auto;padding:12px max(12px,env(safe-area-inset-right)) 48px max(12px,env(safe-area-inset-left))}
+a{color:inherit}a:hover,a:focus-visible{color:var(--gold)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+code{color:var(--code)}h1,h2,h3{text-wrap:balance;line-height:1.25}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* top: what this is, and the numbers that change */
+header{display:grid;gap:12px 32px;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:end;padding:8px 4px 16px}
+h1{font-size:clamp(1.5em,4vw,2.2em);margin:0;color:var(--gold);letter-spacing:.02em}
+.kicker{margin:0 0 4px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;font-size:12px}
+.lede{margin:6px 0 0;max-width:46ch}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles li{background:var(--panel);border:2px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--dim);line-height:1.35}
+.tiles b{font-size:1.9em;color:var(--fg);font-weight:700;line-height:1.1}.tiles li:nth-child(2){border-color:var(--lava)}.tiles li:nth-child(2) b{color:var(--lava)}
+/* the game */
+canvas{display:block;width:100%;image-rendering:pixelated;touch-action:pan-y;border:2px solid var(--line);box-sizing:border-box}canvas:focus:not(:focus-visible),canvas.mouse:focus{outline:none}
+#log{padding:12px 4px;min-height:3em;color:var(--gold)}
+button,summary{font:inherit;color:var(--fg);background:var(--panel2);border:2px solid var(--edge);padding:8px 14px;min-height:44px;box-sizing:border-box;cursor:pointer}button:hover,summary:hover{border-color:var(--gold)}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:start;padding:0 4px 12px}details[open]{flex:1 1 100%}summary{width:max-content}#keys{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}#help{max-width:70ch}
+#graves{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:0 4px;color:var(--dim);font-size:13px}#graves a{padding:10px 6px}
+/* how to play, and the secrets */
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin:24px 0 8px}
+.card{background:var(--panel);border:2px solid var(--line);padding:16px 18px}.card h2{margin:0 0 8px;font-size:1.15em;color:var(--gold)}
+.verbs{list-style:none;margin:0;padding:0;display:grid;gap:10px}.verbs li{display:grid;grid-template-columns:7.5em 1fr;gap:12px;align-items:baseline}
+kbd{font:inherit;display:inline-block;background:var(--bg);border:2px solid var(--edge);border-bottom-width:4px;padding:0 8px;color:var(--gold);white-space:nowrap}
+.card p{margin:12px 0 0}.small{font-size:13px;color:var(--dim)}
+.secrets{border-color:var(--gold)}
+#found{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0}#found b{font-size:1.9em;color:var(--gold);line-height:1}
+.meter{height:10px;background:var(--bg);border:2px solid var(--line);margin:10px 0}.meter span{display:block;height:100%;width:0;background:var(--gold);transition:width .6s}
+#slots{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:6px}
+#slots li{border:2px dashed var(--line);padding:4px 8px;font-size:12px;color:#5d649e;min-height:2.6em;display:flex;align-items:center}
+#slots li.got{border:2px solid var(--gold);color:var(--fg);background:#2a2440}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}#hint-text{min-height:1.6em;color:var(--code)}
+/* the questions */
+.index{margin:40px 0 0}.index>h2{font-size:1.15em;margin:0 4px 12px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;font-size:13px}
+.qs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:8px}
+.qs a{display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:14px 16px;background:var(--panel);border:2px solid var(--line);text-decoration:none}
+.qs a:hover,.qs a:focus-visible{border-color:var(--gold);color:inherit}.qs b{color:var(--gold);font-weight:700}.qs span{color:var(--dim);font-size:13px}
+article{max-width:72ch;margin:0 auto}
+section.q{padding:56px 4px 0;scroll-margin-top:12px}section.q>h2{font-size:1.35em;margin:0 0 12px;color:var(--gold)}
+.stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:0 0 16px;padding:12px 16px;border-left:6px solid var(--gold);background:var(--panel)}
+.stat b{font-size:2.2em;line-height:1.1;color:var(--fg);white-space:nowrap}.stat span{color:var(--dim)}
+.next{display:inline-block;margin-top:8px;color:var(--dim);font-size:13px;text-decoration:none;padding:8px 0}.next:hover,.next:focus-visible{color:var(--gold)}
+/* tables */
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}caption{text-align:left;padding:12px 0;color:var(--dim)}
+th,td{text-align:left;font-weight:400;padding:8px 16px 8px 0;white-space:nowrap;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right;padding-right:0}thead{color:var(--dim)}
+details.all{margin-top:16px}details.all>summary{color:var(--fg)}
+/* supported versions timeline */
+.timeline{margin:0 0 16px;padding:16px;background:var(--panel);border:2px solid var(--line)}
+.tl-rows{position:relative;display:grid;gap:10px}.tl-label{font-size:13px;color:var(--dim)}
+.tl-track{position:relative;display:block;height:14px;margin-top:2px;background:var(--bg)}
+.tl-bar{position:absolute;top:0;bottom:0;border:2px solid var(--edge);box-sizing:border-box}.tl-used{display:block;height:100%;background:var(--edge)}
+.tl-row:first-child .tl-bar{border-color:var(--lava)}.tl-row:first-child .tl-used{background:var(--lava)}
+.tl-today{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--gold)}
+.tl-today{font-size:0}.timeline figcaption i{display:inline-block;width:0;height:1em;border-left:2px dashed var(--gold);margin:0 6px -2px 0}.tl-years{position:relative;height:1.6em;margin-top:6px;font-size:12px;color:var(--dim)}.tl-years span{position:absolute;padding-left:3px;border-left:1px solid var(--line)}
+.timeline figcaption{font-size:13px;color:var(--dim);margin-top:4px}.legend-today{color:var(--gold)}
+/* usage bar */
+.share-wrap{position:relative;margin:4px 0 6px;padding-bottom:22px}
+.share{display:flex;height:28px;border:2px solid var(--line)}.share span{display:block;height:100%;width:var(--w);background:var(--c);transition:opacity .2s,filter .2s}
+.share-gap{position:absolute;left:70.1%;right:0;bottom:0;height:16px;border:2px solid var(--gold);border-top:0;box-sizing:border-box;font-size:11px;color:var(--gold)}.share-gap span{position:absolute;right:calc(100% + 8px);bottom:-2px;white-space:nowrap;line-height:1}
+.legend span{transition:color .2s}.legend span.on{color:var(--fg)}.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--dim);margin:0 0 16px}.legend i{display:inline-block;width:10px;height:10px;margin-right:6px}
+.odd{display:grid;gap:8px}.odd .card h3{margin:0;font-size:1em;color:var(--fg)}.odd .card p{margin:8px 0 0}
+/* chart interaction */
+.read{margin:8px 0 16px;padding:8px 12px;background:var(--panel2);border-left:4px solid var(--gold);font-size:13px;color:var(--fg);min-height:1.6em}.read b{color:var(--gold);font-weight:700}
+.timeline:has(.tl-cursor){padding-top:30px}.tl-rows[role=slider]{cursor:crosshair;touch-action:pan-y;outline-offset:6px}
+.tl-row{transition:opacity .2s}.tl-dim .tl-row.off{opacity:.3}.tl-row.hot .tl-label{color:var(--fg)}.tl-row.hot .tl-bar{border-color:var(--gold)}.tl-row.hot .tl-used{background:var(--gold)}
+.tl-cursor{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px solid var(--fg);pointer-events:none;z-index:2}.tl-cursor b{position:absolute;top:-1.5em;left:4px;font-size:11px;font-weight:400;white-space:nowrap;background:var(--fg);color:var(--bg);padding:0 4px}.tl-cursor.flip b{left:auto;right:4px}
+.share span[tabindex]{cursor:pointer}.share.has-on span:not(.on){opacity:.35}.share span:focus-visible{outline-offset:-3px}
+/* motion: things arrive in the order you should read them */
+.m .tl-bar{transform:scaleX(0);transform-origin:left}.m .tl-used{transform:scaleX(0);transform-origin:left}.m .tl-today{transform:scaleY(0)}
+.m .in .tl-bar{transform:none;transition:transform .7s var(--ease) calc(var(--i)*90ms)}
+.m .in .tl-used{transform:none;transition:transform .9s var(--ease) calc(.5s + var(--i)*90ms)}
+.m .in .tl-today{transform:none;transition:transform .4s var(--ease) 1.3s}
+.m .share span{transform:scaleX(0);transform-origin:left}.m .share span:nth-child(2){transition-delay:.25s}.m .share span:nth-child(3){transition-delay:.5s}
+.m .in .share span{transform:none;transition:transform .7s var(--ease),opacity .2s}.m .in .share span:nth-child(2){transition-delay:.35s,0s}.m .in .share span:nth-child(3){transition-delay:.7s,0s}
+.m .share-gap{opacity:0;transform:translateY(-6px)}.m .in .share-gap{opacity:1;transform:none;transition:opacity .4s 1.2s,transform .5s var(--ease) 1.2s}
+.m .stat b{opacity:0;transform:translateY(6px)}.m .stat.in b{opacity:1;transform:none;transition:opacity .5s,transform .5s var(--ease)}
+.m .stat{border-left-color:var(--line)}.m .stat.in{border-left-color:var(--gold);transition:border-color .6s .2s}
+#slots li.new{animation:got .9s var(--ease)}@keyframes got{0%{background:var(--gold);color:var(--bg);transform:scale(1.06)}100%{background:#2a2440;transform:none}}
+.next span{display:inline-block;transition:transform .2s var(--ease)}.next:hover span,.next:focus-visible span{transform:translateY(3px)}
+footer{max-width:72ch;margin:64px auto 0;padding:16px 4px 0;border-top:2px solid var(--line);color:var(--dim);font-size:13px}
+@media(max-width:820px){header,.play{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.tiles{gap:6px}.tiles li{padding:8px;font-size:11px}.tiles b{font-size:1.45em}.tiles #t-next-s{font-size:0}.tiles #t-next-s::after{content:'until PHP ' attr(data-v) ' goes';font-size:11px}.lede{font-size:14px}th,td{padding-right:8px;font-size:13px}.verbs li{grid-template-columns:1fr;gap:2px}.stat b{font-size:1.7em}}
+@media(prefers-reduced-motion:reduce){.meter span,.share span,.tl-row,.legend span{transition:none}#slots li.new{animation:none}html{scroll-behavior:auto}}
+html{scroll-behavior:smooth}
+</style>
 <script src="data.js" defer></script><script src="game.js" defer></script></head>
-<body><main><canvas id="game" width="1200" height="720" tabindex="0" role="application" aria-label="Game: PHP versions walk along ledges and fall into lava" aria-describedby="help"></canvas>
+<body><main>
+<header><div><p class="kicker">A PHP end-of-life tracker, and a game</p><h1>Long Term Unsupported</h1>
+<p class="lede">PHP has no long-term support release. Every version gets a few years on the ledges, then the lava. The dates come from <a href="https://www.php.net/releases/branches.php">php.net</a> and are checked every week.</p></div>
+<!-- tiles -->
+</header>
+
+<canvas id="game" width="1200" height="720" tabindex="0" role="application" aria-label="Game: PHP versions walk along ledges and fall into lava" aria-describedby="help"></canvas>
 <div id="log"></div><div id="said" class="sr" role="status"></div>
-<div id="bar"><button id="pause" type="button">Pause</button><details><summary>Controls</summary><div id="keys"></div>
-<p id="help">Drag an elephant to throw it, or click to patch it. With the game focused: left and right choose an elephant, Enter picks it up, arrows carry it, Enter drops it. P patches, T runs a timelapse, M changes the moon, C opens the collection, S pauses.</p></details></div>
+<div id="bar"><button id="pause" type="button">Pause</button><details><summary>Keyboard controls</summary><div id="keys"></div>
+<p id="help">Drag an elephant to throw it, or click to patch it. With the game focused: left and right choose an elephant, Enter picks it up, arrows carry it, Enter drops it. P patches, T runs a timelapse, R shows real time, M changes the moon, C opens the collection, S pauses.</p></details></div>
 <nav id="graves" aria-label="Dead versions"></nav>
-<section id="about"><h1>Long Term Unsupported</h1>
-<p>PHP has no long-term support release. Every version gets a few years on the ledges, then the lava. The dates come from <a href="https://www.php.net/releases/branches.php">php.net</a> and are checked every week, in case somebody gets a reprieve.</p>
+
+<div class="play">
+<section class="card" aria-labelledby="play-h"><h2 id="play-h">How to play</h2>
+<ul class="verbs">
+<li><span><kbd>Drag</kbd></span><span>Pick up an elephant and throw it. Anywhere you like. They all end up in the same place.</span></li>
+<li><span><kbd>Click</kbd></span><span>Patch one. It keeps walking. Patches don't move end-of-life dates.</span></li>
+<li><span><kbd>T</kbd></span><span>Timelapse: every PHP release since 2000, in under a minute.</span></li>
+<li><span><kbd>R</kbd></span><span>Real time: only the versions alive today, standing where their age puts them.</span></li>
+</ul>
+<p class="small">The game runs on the same php.net dates as the table further down. When a version's end of life comes round, its elephant goes too.</p></section>
+
+<section class="card secrets" aria-labelledby="sec-h"><h2 id="sec-h">There are <span id="sec-total">19</span> secrets hidden in the game</h2>
+<p id="found"><b id="sec-n">0</b> <span>found so far, in this browser.</span></p>
+<div class="meter" aria-hidden="true"><span id="sec-bar"></span></div>
+<ol id="slots" aria-label="Secrets"></ol>
+<div class="row"><button type="button" id="hint">Give me a hint</button><button type="button" id="open-col">Open the collection</button></div>
+<p id="hint-text" aria-live="polite"></p>
+<p class="small">Some take a keyboard. Some take patience. One is so rare you may never see it. Your finds are kept in this browser only.</p></section>
+</div>
+
+<nav class="index" aria-labelledby="idx-h"><h2 id="idx-h">What people ask about PHP versions</h2>
+<ol class="qs">
+<li><a href="#supported"><b>Which PHP versions are still supported?</b><span>The list, and how long the next one has left.</span></a></li>
+<li><a href="#how-long"><b>How long is a PHP version supported?</b><span>Four years now. It used to be three.</span></a></li>
+<li><a href="#php-6"><b>Why is there no PHP 6?</b><span>It was started. Then it wasn't.</span></a></li>
+<li><a href="#end-of-life"><b>What happens at end of life?</b><span>Nothing you can see. That's the problem.</span></a></li>
+<li><a href="#removed"><b>What has PHP removed?</b><span>From <code>register_globals</code> to <code>create_function()</code>.</span></a></li>
+<li><a href="#in-use"><b>Which versions are people running?</b><span>About three in ten PHP sites run a dead one.</span></a></li>
+<li><a href="#odd-corners"><b>The odd corners</b><span>A Hebrew token, a swapped needle, and what PHP stood for.</span></a></li>
+</ol></nav>
+
+<article>
+<section class="q" id="supported"><h2>Which PHP versions are still supported?</h2>
+<!-- status -->
+<!-- timeline -->
 <!-- facts -->
+<details class="all"><summary>Every PHP version since 4.0</summary>
 <div class="scroll"><table><caption>Every PHP version since 4.0, and when it reaches end of life</caption><thead><tr><th scope="col">Version</th><th scope="col">Released</th><th scope="col">End of life</th><th scope="col">Lifespan</th></tr></thead><tbody>
 <!-- rows -->
-</tbody></table></div><p>Not affiliated with the PHP project. <a href="https://github.com/pseudovar/long-term-unsupported">Source</a>, with headers already sent.</p></section></main></body></html>
+</tbody></table></div></details>
+<a class="next" href="#how-long">Next: how long is a PHP version supported? <span>↓</span></a></section>
+
+<section class="q" id="how-long"><h2>How long is a PHP version supported?</h2>
+<p class="stat"><b>4 years</b><span>for PHP 8.1 and later. It used to be 3.</span></p>
+<p>A little over four years, for PHP 8.1 and everything after it. Each version gets two years of bug fixes, then two years of security fixes only, and both periods end on 31 December. PHP 8.6 came out on 19 November 2026 and gets its last security fix by 31 December 2030.</p>
+<p>It used to be three years. Every version from 7.1 to 8.0 lasted exactly that, give or take a day. In 2024 the PHP project voted to add a year of security fixes and move every end date to the end of the year. The two changes passed 31 to 0 and 33 to 0 (<a href="https://wiki.php.net/rfc/release_cycle_update">the RFC</a>). PHP 8.1, already in its final year, got one more.</p>
+<p>Further back, the dates were all over the place. PHP 4.1 lasted 92 days. PHP 5.3 lasted more than five years.</p>
+<a class="next" href="#php-6">Next: why is there no PHP 6? <span>↓</span></a></section>
+
+<section class="q" id="php-6"><h2>Why is there no PHP 6?</h2>
+<p class="stat"><b>58 to 24</b><span>the 2014 vote to call the next version PHP 7</span></p>
+<p>Because PHP 6 was a different project, and it failed. Work on a major version with Unicode throughout began in 2005 and was abandoned in 2010, after the Unicode implementation proved too hard. In July 2014, with the next major version under way, the core developers voted on its name: 58 for PHP 7, 24 for PHP 6 (<a href="https://wiki.php.net/rfc/php6">the vote</a>). So PHP went from 5.6 straight to 7.0.</p>
+<p>The wait was worth something. The PHP 7.0 announcement said it was <q>up to twice as fast as PHP 5.6</q>, and for once a release note undersold how it felt to upgrade.</p>
+<a class="next" href="#end-of-life">Next: what happens at end of life? <span>↓</span></a></section>
+
+<section class="q" id="end-of-life"><h2>What happens when a PHP version reaches end of life?</h2>
+<p class="stat"><b>0 patches</b><span>for any security hole found after that date</span></p>
+<p>Nothing you can see. Your site keeps running the next morning. What stops is the fixes: when someone finds a security hole in an end-of-life version, the PHP project doesn't release a patch. The hole stays open for as long as you run that version.</p>
+<p>Some Linux distributions and commercial vendors keep patching old versions for their own customers. If you rely on one, check what they promise and until when.</p>
+<p>The upgrade is rarely one step. Going from 7.4 to 8.6 means reading the <a href="https://www.php.net/manual/en/appendices.php">migration guide</a> for every version in between, seven of them. Start with 8.0, which removed <code>each()</code> and <code>create_function()</code>, among much else.</p>
+<a class="next" href="#removed">Next: what has PHP removed? <span>↓</span></a></section>
+
+<section class="q" id="removed"><h2>What has PHP removed?</h2>
+<p>Plenty, and most of it deserved to go. These are the removals that broke the most code.</p>
+<div class="scroll"><table><caption>Features removed from PHP, and what to use instead</caption><thead><tr><th scope="col">Feature</th><th scope="col">Removed in</th><th scope="col">Use instead</th></tr></thead><tbody>
+<tr><th scope="row"><code>register_globals</code></th><td>5.4</td><td><code>$_GET</code>, <code>$_POST</code></td></tr>
+<tr><th scope="row">Magic quotes</th><td>5.4</td><td>Prepared statements</td></tr>
+<tr><th scope="row">Safe mode</th><td>5.4</td><td>Isolation at the server</td></tr>
+<tr><th scope="row"><code>mysql_*</code> functions</th><td>7.0</td><td>mysqli or PDO</td></tr>
+<tr><th scope="row"><code>ereg</code> functions</th><td>7.0</td><td><code>preg_*</code></td></tr>
+<tr><th scope="row">ASP tags <code>&lt;% %&gt;</code></th><td>7.0</td><td><code>&lt;?php</code></td></tr>
+<tr><th scope="row"><code>each()</code></th><td>8.0</td><td><code>foreach</code></td></tr>
+<tr><th scope="row"><code>create_function()</code></th><td>8.0</td><td>Closures, since 5.3</td></tr>
+</tbody></table></div>
+<p>Magic quotes left a ghost: <code>get_magic_quotes_gpc()</code>, the function for checking whether they were on, survived until 8.0. The short open tag <code>&lt;?</code> was never removed. It is still there, waiting for the next server where someone turned it off.</p>
+<a class="next" href="#in-use">Next: which versions are people running? <span>↓</span></a></section>
+
+<section class="q" id="in-use"><h2>Which PHP versions are people running?</h2>
+<p class="stat"><b>3 in 10</b><span>PHP websites run a version with no security fixes</span></p>
+<div class="share-wrap"><div class="share" role="group" aria-label="PHP websites by major version"><span data-k="8" style="--w:70.1%;--c:var(--edge)" aria-label="PHP 8, 70.1%"></span><span data-k="7" style="--w:22.9%;--c:var(--lava)" aria-label="PHP 7, 22.9%"></span><span data-k="5" style="--w:6.9%;--c:var(--dead)" aria-label="PHP 5, 6.9%"></span></div>
+<div class="share-gap" aria-hidden="true"><span>29.8%, no fixes</span></div></div>
+<p class="legend" aria-hidden="true"><span data-k="8"><i style="background:var(--edge)"></i>PHP 8, 70.1%</span><span data-k="7"><i style="background:var(--lava)"></i>PHP 7, 22.9%</span><span data-k="5"><i style="background:var(--dead)"></i>PHP 5, 6.9%</span></p>
+<p class="read share-read" hidden></p>
+<p>Of the websites where W3Techs can identify the server-side language, 67.8% use PHP. Of those, 70.1% run PHP 8, 22.9% run PHP 7, and 6.9% run PHP 5 (<a href="https://w3techs.com/technologies/details/pl-php">W3Techs</a>, 2 December 2026). Every PHP 7 and PHP 5 version is past end of life, so about three in ten PHP websites run a version that no longer gets security fixes, before you count 8.0 and 8.1.</p>
+<p>Developers move faster. In Composer installs reported to Packagist in July 2026, PHP 8.4 led with 32%, then 8.3 with 24%, 8.5 with 16% and 8.2 with 14%. PHP 7.4 still had 5%, more than three and a half years after its end of life (<a href="https://stitcher.io/blog/php-version-stats-july-2026">Brent Roose</a>).</p>
+<a class="next" href="#odd-corners">Next: the odd corners <span>↓</span></a></section>
+
+<section class="q" id="odd-corners"><h2>The odd corners</h2>
+<div class="odd">
+<div class="card"><h3>What is <code>T_PAAMAYIM_NEKUDOTAYIM</code>?</h3><p>It is PHP's name for <code>::</code>, the scope resolution operator, and it means "double colon" in Hebrew. The Zend team named it while writing Zend Engine 0.5, which powered PHP 3 (<a href="https://www.php.net/manual/en/language.oop5.paamayim-nekudotayim.php">the manual</a>). It is also defined as <code>T_DOUBLE_COLON</code>, but the Hebrew is the one older error messages showed.</p></div>
+<div class="card"><h3>Is it needle, haystack or haystack, needle?</h3><p>Both. <code>strpos($haystack, $needle)</code> puts the haystack first. <code>in_array($needle, $haystack)</code> and <code>array_search($needle, $haystack)</code> put the needle first. Named arguments, since PHP 8.0, mean you can stop caring about the order.</p></div>
+<div class="card"><h3>What did PHP stand for?</h3><p>Personal Home Page Tools. Rasmus Lerdorf wrote them in 1994 and released the source in June 1995 (<a href="https://www.php.net/manual/en/history.php.php">PHP's history</a>).</p></div>
+</div>
+<a class="next" href="#game">Back to the game <span>↑</span></a></section>
+</article>
+
+<footer><p>Not affiliated with the PHP project. <a href="https://github.com/pseudovar/long-term-unsupported">Source</a>, with headers already sent.</p></footer>
+</main>
+<script>
+// the page around the game: live numbers between rebuilds, and the secrets found so far
+(()=>{const $=id=>document.getElementById(id);
+const HINTS={elvis:'Watch the 5.3s. Now and then one turns up with its hair done.',goto:'Some 5.3s skip part of the walk. Something prehistoric notices.',spaceship:'Look up, around the time 7.0 is born.',jit:'Some 8.0s start very fast.',nullsafe:'Some 8.0s fall more carefully than others.',days:'There is a sign that counts days. It only appears in real time or a timelapse.',todo:'Someone wrote on the ground and never came back to it. Click it.',nekudo:'Type the operator with a Hebrew name.',die:'Type how every 2005 tutorial handled a failed query.',guid:'PHP once showed a hidden logo if you put the right GUID in the query string.',null:'Something floats near the start that never shipped. Catch it.',patch:'Patch one elephant until it is more patch than elephant.',tab:'Go and do your actual job for a while. Then come back.',console:'Open the browser console. It tells you what to type.',source:'View the page source. Then type what fixes the warning at the top.',real:'Press R. Or let a timelapse run all the way to today.',lapse:'Press T.',refuse:'Throw one at the temple.',temple:'Nobody gets into the temple. Almost nobody. Keep it open.'};
+let seen=null;const draw=list=>{const n=list.filter(s=>s.found).length,m=list.length;$('sec-n').textContent=n;$('sec-total').textContent=m;$('sec-bar').style.width=(n/m*100)+'%';
+ $('slots').replaceChildren(...list.map(s=>{const li=document.createElement('li');li.textContent=s.found?s.name:'???';if(s.found)li.className=seen&&!seen.has(s.id)?'got new':'got';return li}));seen=new Set(list.filter(s=>s.found).map(s=>s.id));
+ const f=$('found').querySelector('span');f.textContent=n===m?'found. All of them. Nothing left to find, and nothing left to support.':'found so far, in this browser.'};
+document.addEventListener('lts:secrets',e=>draw(e.detail));
+let last='';$('hint').onclick=()=>{const L=window.LTS?LTS.secrets().filter(s=>!s.found&&s.id!==last):[];if(!L.length){$('hint-text').textContent='No hints left. You found them all.';return}const s=L[Math.random()*L.length|0];last=s.id;$('hint-text').textContent='Hint: '+HINTS[s.id]};
+$('open-col').onclick=()=>{if(!window.LTS)return;$('game').scrollIntoView({block:'center'});LTS.collection()};
+document.addEventListener('DOMContentLoaded',()=>{if(window.LTS)draw(LTS.secrets());const R=window.PHP_VERSIONS;if(!R)return;const today=new Date().toISOString().slice(0,10),live=R.filter(r=>today<r[2]);
+ $('t-live').textContent=live.length;$('t-dead').textContent=R.length-live.length;const nx=live[0];if(nx&&$('t-next')){const d=Math.round((Date.parse(nx[2])-Date.parse(today))/864e5);const say=k=>k===1?'1 day':k.toLocaleString('en')+' days';$('t-next').textContent=say(d);if(!calm&&d>1){const from=d+Math.min(d,30),t0=performance.now(),go=t=>{const p=Math.min(1,(t-t0)/800),k=Math.round(from-(from-d)*(1-Math.pow(1-p,3)));$('t-next').textContent=say(k);if(p<1)requestAnimationFrame(go)};requestAnimationFrame(go)}$('t-next-s').dataset.v=nx[0];$('t-next-s').textContent='until PHP '+nx[0]+' reaches end of life, on '+new Date(nx[2]).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'})}})
+// motion, only for readers who have not asked for less of it
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!calm&&'IntersectionObserver' in window){document.documentElement.classList.add('m');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.3});document.querySelectorAll('.timeline,.share-wrap,.stat').forEach(el=>io.observe(el))}
+const D=864e5,fmt=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}),and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const left=d=>{if(d<60)return d===1?'1 day':d+' days';const m=Math.round(d/30.44),y=m/12|0,r=m%12;return[y&&y+(y>1?' years':' year'),r&&r+(r>1?' months':' month')].filter(Boolean).join(' ')};
+// the timeline: pick any date and see what is still supported on it
+const tl=document.querySelector('.timeline');if(tl){
+ const box=tl.querySelector('.tl-rows'),rows=[...box.querySelectorAll('.tl-row')].map(el=>({el,v:el.dataset.v,a:Date.parse(el.dataset.a),b:Date.parse(el.dataset.b)})),t0=Date.parse(tl.dataset.t0),t1=Date.parse(tl.dataset.t1)-D,now=Date.parse(new Date().toISOString().slice(0,10)),pc=t=>((t-t0)/(t1+D-t0)*100)+'%';
+ tl.querySelector('.tl-today').style.left=pc(now);rows.forEach(r=>r.el.querySelector('.tl-used').style.width=Math.max(0,Math.min(100,(now-r.a)/(r.b-r.a)*100))+'%');
+ const cur=document.createElement('span');cur.className='tl-cursor';cur.hidden=true;cur.innerHTML='<b></b>';box.append(cur);
+ const read=document.createElement('p');read.className='read';tl.querySelector('figcaption').before(read);
+ box.setAttribute('role','slider');box.tabIndex=0;box.setAttribute('aria-label','Pick a date on the timeline');box.setAttribute('aria-valuemin',0);box.setAttribute('aria-valuemax',Math.round((t1-t0)/D));
+ let at=null,hot=null;
+ const say=(t,h)=>{const on=rows.filter(r=>t>=r.a&&t<r.b),gone=rows.filter(r=>t>=r.b),yet=rows.filter(r=>t<r.a),V=a=>a.map(r=>r.v);
+  let x=`<b>${t===now?'Today':fmt(t)}</b>: `+(on.length?'security fixes for PHP '+and(V(on)):'none of these get security fixes')+'.';if(gone.length)x+=` Past end of life: ${and(V(gone))}.`;if(yet.length)x+=` Not released yet: ${and(V(yet))}.`;
+  if(h)x+=` <b>PHP ${h.v}</b>: `+(t<h.a?'not released yet':t>=h.b?'past end of life':left(Math.round((h.b-t)/D))+' of fixes left, '+Math.round((t-h.a)/(h.b-h.a)*100)+'% of its life used')+'.';return x};
+ const rest=()=>{at=hot=null;cur.hidden=true;box.classList.remove('tl-dim');rows.forEach(r=>r.el.classList.remove('off','hot'));read.innerHTML=say(now)+' Drag across the chart, or focus it and use the arrow keys, to try another date.';box.setAttribute('aria-valuenow',Math.round((now-t0)/D));box.setAttribute('aria-valuetext',read.textContent)};
+ const set=(t,h)=>{t=Math.max(t0,Math.min(t1,Math.round(t/D)*D));at=t;hot=h||null;const x=(t-t0)/(t1+D-t0);cur.hidden=false;cur.style.left=x*100+'%';cur.classList.toggle('flip',x>.72);cur.firstChild.textContent=t===now?'Today':fmt(t);
+  box.classList.add('tl-dim');rows.forEach(r=>{r.el.classList.toggle('off',!(t>=r.a&&t<r.b));r.el.classList.toggle('hot',r===hot)});read.innerHTML=say(t,hot);box.setAttribute('aria-valuenow',Math.round((t-t0)/D));box.setAttribute('aria-valuetext',read.textContent.replace(/<[^>]*>/g,''))};
+ const pick=e=>{const r=box.getBoundingClientRect(),el=e.target.closest('.tl-row');set(t0+(e.clientX-r.left)/r.width*(t1+D-t0),rows.find(o=>o.el===el))};
+ box.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)pick(e)});box.addEventListener('pointerdown',pick);
+ box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&document.activeElement!==box)rest()});
+ box.addEventListener('keydown',e=>{const m={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:12,PageDown:-12}[e.key];let t=at??now;
+  if(m){const d=new Date(t);d.setUTCMonth(d.getUTCMonth()+m);t=+d}else if(e.key==='Home')t=t0;else if(e.key==='End')t=t1;else if(e.key==='Escape'){rest();return}else return;e.preventDefault();set(t)});
+ box.addEventListener('blur',rest);rest()}
+// the usage bar: what each part means
+const sh=document.querySelector('.share');if(sh){
+ const read=document.querySelector('.share-read'),segs=[...sh.children],leg=[...document.querySelectorAll('.legend span')];
+ const SAY={8:'<b>PHP 8, 70.1%.</b> Not all of it is safe: 8.0 and 8.1 are past end of life too.',7:'<b>PHP 7, 22.9%.</b> Every 7.x is past end of life. The last one, 7.4, reached it on 28 November 2022.',5:'<b>PHP 5, 6.9%.</b> Every 5.x is past end of life. The last one, 5.6, reached it on 31 December 2018.'},DEF='Point at or tap a part of the bar to see what it means.';
+ const on=k=>{sh.classList.toggle('has-on',!!k);[...segs,...leg].forEach(el=>el.classList.toggle('on',el.dataset.k===k));read.innerHTML=k?SAY[k]:DEF};
+ read.hidden=false;read.setAttribute('aria-live','polite');on(null);
+ segs.forEach(el=>{el.tabIndex=0;el.setAttribute('role','img');el.addEventListener('pointerenter',()=>on(el.dataset.k));el.addEventListener('pointerdown',()=>on(el.dataset.k));el.addEventListener('focus',()=>on(el.dataset.k));el.addEventListener('blur',()=>on(null))});
+ leg.forEach(el=>el.addEventListener('pointerenter',()=>on(el.dataset.k)));
+ [sh,document.querySelector('.legend')].forEach(el=>el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')on(null)}))}
+})();
+</script>
+</body></html>
