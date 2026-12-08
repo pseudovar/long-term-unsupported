@@ -14,12 +14,16 @@ test('history ends with the living in place',()=>{const now=Math.max(Date.now(),
 
 test('the page carries every version, and no placeholders',()=>{const h=page(readFileSync(new URL('index.html',import.meta.url),'utf8'),rows,today);assert.equal(h.match(/<tr><th scope="row"><a href="https:\/\/www\.php\.net\/releases\//g).length,rows.length);assert.ok(!h.includes('<!-- status -->'));for(const r of rows)assert.ok(h.includes('href="'+link(r[0])+'"')&&h.includes('>'+r[1]+'<')&&h.includes('>'+r[2]+'<'));assert.ok(h.includes('PHP 4.1 has the shortest life, at 92 days')&&!h.includes('<!-- facts -->'));assert.ok(!h.includes('__BASE__')&&!h.includes('<!-- rows -->'));assert.ok(h.includes('rel="canonical" href="'+SITE+'/"'))});
 test('the supported list counts down to the next end of life',()=>{
- assert.equal(status(rows,'2026-12-01'),'<p>As of 1 December 2026, 5 PHP versions still get security fixes: 8.2, 8.3, 8.4, 8.5 and 8.6. The next to reach end of life is PHP 8.2, on 31 December 2026, in 30 days. PHP 8.1 and every version before it are past end of life. This page is rebuilt every Monday from php.net\'s dates.</p>');
- assert.ok(status(rows,'2026-12-30').includes('PHP 8.2, on 31 December 2026, in one day.'));
- assert.ok(status(rows,'2026-12-31').startsWith('<p>As of 31 December 2026, 4 PHP versions')&&status(rows,'2026-12-31').includes('PHP 8.2 and every version before it'));
+ assert.equal(status(rows,'2026-12-01'),'<p>As of 1 December 2026, 5 PHP versions still get security fixes: 8.2, 8.3, 8.4, 8.5 and 8.6. The next to reach end of life is PHP 8.2, whose security fixes run until 31 December 2026: 31 days left. PHP 8.1 and every version before it are past end of life. This page is rebuilt every Monday from php.net\'s dates.</p>');
+ assert.ok(status(rows,'2026-12-30').includes('until 31 December 2026: 2 days left.'));
+ assert.ok(status(rows,'2026-12-31').startsWith('<p>As of 31 December 2026, 5 PHP versions')&&status(rows,'2026-12-31').includes('until 31 December 2026: today is its last day.'));
+ assert.ok(status(rows,'2027-01-01').startsWith('<p>As of 1 January 2027, 4 PHP versions')&&status(rows,'2027-01-01').includes('PHP 8.2 and every version before it'));
  assert.ok(status(rows,'2031-01-01').includes('no PHP version'))});
 test('the top numbers and the timeline follow the date',()=>{
- assert.ok(tiles(rows,'2026-12-01').includes('<b id="t-live">5</b>')&&tiles(rows,'2026-12-01').includes('>30 days<')&&tiles(rows,'2026-12-30').includes('>1 day<'));
- assert.ok(tiles(rows,'2026-12-31').includes('<b id="t-live">4</b>')&&tiles(rows,'2026-12-31').includes('until PHP 8.3'));
- assert.equal(timeline(rows,'2026-12-01').match(/class="tl-row"/g).length,5);assert.equal(timeline(rows,'2031-01-01'),'');
+ assert.ok(tiles(rows,'2026-12-01').includes('<b id="t-live">5</b>')&&tiles(rows,'2026-12-01').includes('>31 days<')&&tiles(rows,'2026-12-31').includes('>1 day<')&&tiles(rows,'2026-12-31').includes('<b id="t-live">5</b>'));
+ assert.ok(tiles(rows,'2027-01-01').includes('<b id="t-live">4</b>')&&tiles(rows,'2027-01-01').includes('for PHP 8.3, until 31 December 2027'));
+ assert.equal(timeline(rows,'2026-12-31').match(/class="tl-row"/g).length,5);assert.equal(timeline(rows,'2027-01-01').match(/class="tl-row"/g).length,4);
+ assert.equal(timeline(rows,'2026-12-01').match(/class="tl-row"/g).length,5);assert.equal(timeline(rows,'2030-12-31').match(/class="tl-row"/g).length,1);assert.equal(timeline(rows,'2031-01-01'),'');
  const h=page(readFileSync(new URL('index.html',import.meta.url),'utf8'),rows,today);assert.ok(!h.includes('<!-- tiles -->')&&!h.includes('<!-- timeline -->'))});
+test('a version falls at midnight UTC as its last day ends',()=>{const o=A.VERS.find(v=>v.v==='8.2');
+ assert.equal(o.eol,Date.UTC(2027,0,1));assert.ok(o.eol>Date.UTC(2026,11,31,23,59,59))});

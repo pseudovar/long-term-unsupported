@@ -10,7 +10,7 @@ const TEMPLE={x1:46,y:190,top:140};
 // dates come from data.js
 if(typeof module!=='undefined'&&module.exports&&!globalThis.PHP_VERSIONS)require('./data.js');
 const PAL=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#38d9a9','#4dabf7','#b197fc','#f783ac','#a9e34b','#66d9e8'];
-const VERS=PHP_VERSIONS.map(([v,a,b],i)=>{return{v,a,b,born:Date.parse(a),eol:Date.parse(b),c:PAL[i%10]}});
+const VERS=PHP_VERSIONS.map(([v,a,b],i)=>{return{v,a,b,born:Date.parse(a),eol:Date.parse(b)+DAY,c:PAL[i%10]}});
 // gently uneven ground, so feet follow slopes
 const ground=(l,x)=>l.y+Math.round(Math.sin(x*.045+l.y)*1.4+Math.sin(x*.11+l.y*2)*.6);
 // age decides the spot
@@ -68,7 +68,7 @@ function move(s,w,dt){
  if(w.vy>0)for(let i=0;i<LEDGES.length;i++){const l=LEDGES[i];if(w.x<l.x0||w.x>l.x1)continue;const gy=ground(l,w.x);
   if(py<=gy+1&&w.y>=gy){w.y=gy;w.l=i;w.open=0;w.run=false;w.hop=0;const k=s.rnd();w.mad=k<.04;w.shy=k<.15?0:13+s.rnd()*24;if(s.hist&&left(s,w)<10){w.mad=false;w.shy=w.shy||25}if(Math.abs(w.vx)>14)w.d=Math.sign(w.vx);w.sq=0;w.sv=w.vy*.045;s.emit('land',w,{v:w.vy});
    if(w.vy>250){w.st='splat';w.tm=.6;w.vx=0}else w.st='walk';w.spin=0;w.vy=0;return}}
- if(w.y>=LAVA){w.st='sink';w.y=LAVA+2;w.tm=1.3;w.spin=0;s.dead++;let rec=0;if(s.hist){const h=s.hist,n=Math.round((w.o.eol-w.o.born)/DAY);if(h.date>w.o.eol-45*DAY&&!(h.best>=n)){rec=h.best=n;h.bestV=w.o.v;w.crown=1}}s.emit('death',w,{rec})}}
+ if(w.y>=LAVA){w.st='sink';w.y=LAVA+2;w.tm=1.3;w.spin=0;s.dead++;let rec=0;if(s.hist){const h=s.hist,n=Math.round((w.o.eol-DAY-w.o.born)/DAY);if(h.date>w.o.eol-45*DAY&&!(h.best>=n)){rec=h.best=n;h.bestV=w.o.v;w.crown=1}}s.emit('death',w,{rec})}}
 const API={place,YEAR,Sim,LEDGES,VERS,STEP,W,H,LAVA,TEMPLE,ground};
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return}
 
@@ -109,7 +109,7 @@ function handle(e){const o=e.w.o;
  if(e.type==='teeter')notes.push({x:e.x,y:e.y-29,s:pick(['!','ERM','NOPE']),l:.8});
  if(e.type==='death'){dust(e.x,LAVA,18,o.c,75);dust(e.x,LAVA,14,'#ffd43b',95);notes.push({x:e.x,y:LAVA-32,s:'EOL',l:1.2});
   if(e.rec){cheer=4;for(let i=0;i<60;i++)parts.push({x:e.x,y:LAVA-2,vx:(Math.random()-.5)*130,vy:-60-Math.random()*130,l:.8+Math.random()*1.1,c:pick(['#ffd43b','#fff3bf','#ffb703','#fff'])});say('Notice: new record. PHP '+o.v+' lasted '+e.rec.toLocaleString('en')+' days, and still reached end of life',4);return}
-  const now=Date.now();say(o.eol<now?'Fatal error: PHP '+o.v+' reached end of life after '+Math.round((o.eol-o.born)/DAY).toLocaleString('en')+' days':'Warning: PHP '+o.v+' is still supported. Give it until '+o.b+'.')}
+  const now=Date.now();say(o.eol<now?'Fatal error: PHP '+o.v+' reached end of life after '+Math.round((o.eol-DAY-o.born)/DAY).toLocaleString('en')+' days':'Warning: PHP '+o.v+' is still supported. Give it until '+o.b+'.')}
  if(e.type==='birth'&&sim.hist)say('Notice: PHP '+o.v+' released '+o.a);else if(e.type==='birth'&&Math.random()<.3)say('Deprecated: '+pick(DEP))}
 // a small elephant of our own: ears and trunk carry the acting
 function body(w,t){if(w.st==='away')return;const o=w.o,x=Math.round(w.x),d=w.d,st=w.st,K='#15172f',f=Math.floor(w.step)&7,q=Math.max(-.25,Math.min(.35,w.sq));
